@@ -337,16 +337,16 @@ circuits emphasis)
 Early tools, still in use today: Spice, Espresso, Magic, 
 \section{Tool Installation}
 
-The magic of open-source tools is that we can install them on a personal computer without any concerns of licensing and license servers. The downside of open-source tools is the variety of installation options. There is no single best way for the installation. Furthermore, open-source tools are best supported on a Unix operating system, and preferably Linux. Support under macOS comes second. MS Windows is best served by using the Windows Subsystem for Linux.
+The magic of open-source tools is that we can install them on a personal computer without any concerns of licensing and license servers. The downside of open-source tools is the variety of installation options. There is no single best way to install them. Furthermore, open-source tools are best supported on a Unix operating system, and preferably Linux. Support under macOS comes second. MS Windows is best served by using the Windows Subsystem for Linux.
 
 
 \subsection{Nix Based}
 \index{Nix}
 
-From OpenLane2 (now LibreLane) on, the preferred installation is \myref{https://en.wikipedia.org/wiki/Nix_(package_manager)}{Nix}-based. Nix is a cross-platform package manager that also provides native binaries for x86 and ARM-based systems (e.g., Mac laptops). The LibreLane 
+For LibreLane (former OpenLane2 ), the preferred installation is \myref{https://en.wikipedia.org/wiki/Nix_(package_manager)}{Nix}-based. Nix is a cross-platform package manager that also provides native binaries for x86 and ARM-based systems (e.g., Mac laptops). The LibreLane 
 \myref{https://librelane.readthedocs.io/en/latest/installation/index.html}{installation} documentation explains how to install Nix, and also how to set up the Nix cache for the LibreLane tools.
 
-Another option to install Nix is via \myref{https://docs.determinate.systems/}{Determinate}. Note that you need to install the LibreLane cache to avoid building all the tools yourself.
+%Another option to install Nix is via \myref{https://docs.determinate.systems/}{Determinate}. Note that you need to install the LibreLane cache to avoid building all the tools yourself.
 
 \subsection{Docker Images}
 
@@ -2140,66 +2140,8 @@ and at \url{https://openlane.readthedocs.io/en/latest/tutorials/openram.html}
 
 New SRAM compiler from Staf with TT silicon proven: \url{https://wiki.f-si.org/index.php?title=A_SRAM_generator_for_blocks_that_do_not_get_upset_(easily)}
 
-\chapter{List of Chapters}
 
-\todo{Elevate them when there is some text.}
-
-\section{Notes and Pointers (Reading List)}
-
-Intro to OpenLane: \url{https://openlane2.readthedocs.io/en/latest/getting_started/newcomers/index.html}
-
-
-
-\url{https://github.com/open-source-eda-birds-of-a-feather/open-source-eda-birds-of-a-feather.github.io/blob/main/doc/slides_2025/BOF25_PULP_mbertuletti.pdf} ETH presenation
-
-\url{https://github.com/open-source-eda-birds-of-a-feather/open-source-eda-birds-of-a-feather.github.io/blob/main/doc/slides_2025/DAC25%20Recent%20Experiences%20Markarian-v3a.pdf} UCSD course
-
-On STA: \url{https://www.zerotoasiccourse.com/terminology/sta/}
-
-
-
-
-Local TT hardening: \url{https://tinytapeout.com/guides/local-hardening/}
-
-\url{https://github.com/iic-jku/SKY130-RTL-with-Custom-Standardcell-to-GDSII/blob/main/README.md}
-
-Use the correct layer map with KLayout:
-\begin{verbatim}
-klayout -l ../../dependencies/pdks/sky130A/libs.tech/klayout/tech/sky130A.lyp runs/25_10_23_16_34/final/gds/user_project_wrapper.gds 
-\end{verbatim}
-
-
-\subsection{Matt Venn Links}
-
-
-New summary tool from Matt: \url{https://github.com/mattvenn/librelane_summary}
-
-An article from Matt \url{https://www.zerotoasiccourse.com/post/excited_by_silicon/?mc_cid=5a18c03517&mc_eid=ba890f57df}
-
-TT config.json has hints what to do on hold time violation (also change cycle time for setup violations)
-
-\section{The MOSFET and CMOS Technology}
-
-
-\section{The Design Flow}
-
-\section{Hardware Description Languages}
-
-\subsection{Verilog}
-\subsection{VHDL}
-\subsection{SystemVerilog}
-\subsection{Chisel}
-
-\cite{chisel:dac2012} \cite{chisel:book}
-\subsection{Other Languages}
-\subsection{Amaranth}
-\subsection{SpinalHDL}
-\subsection{MyHDL}
-\subsection{Clash}
-\subsection{Spade}
-\subsection{Generator Scripting Languages}
-
-\section{Open-Source Tools}
+\chapter{Open-Source Tools and Use Cases}
 
 \subsection{Magic}
 
@@ -2241,8 +2183,10 @@ This Chapter contains links to further reading and resources.
 \item \myref{https://github.com/librelane/librelane}{LibreLane} is the most used open-source flow for ASIC design.
 \item The LibreLane \myref{https://librelane.readthedocs.io/en/stable/}{documentation}.
 \item \myref{https://theopenroadproject.org/}{OpenROAD} is another collection of tools for open-source chip design. OpenROAD is included in LibreLane.
-\item \myref{https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts}{OpenROAD Flow Scripts} is an RTL-GDSII flow on top of OpenROAD, consisting of Tcl and Python scripts.
-\item \myref{https://armleo-openlane.readthedocs.io/en/merge-window-4/}{OpenLane} documentation. Outdated, but it might still be relevant.
+\item \myref{https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts}{OpenROAD Flow Scripts} is an RTL-to-GDSII flow on top of OpenROAD, consisting of Tcl and Python scripts.
+\item \myref{https://armleo-openlane.readthedocs.io/en/merge-window-4/}{OpenLane} and
+\myref{https://openlane2.readthedocs.io/en/latest/getting_started/newcomers/index.html}{OpenLane2}
+documentation. Outdated, but some sections might still be relevant.
 
 \end{itemize}
 
@@ -2292,7 +2236,8 @@ During the Google free shuttle, several projects have been developed in open sou
 \section{Books}
  
 \begin{itemize}
-\item \myref{https://www.amazon.com/CMOS-VLSI-Design-Circuits-Perspective/dp/0321547748}{CMOS VLSI Design, A Circuits and Systems Perspective} by Neil H. E. Weste and David Harris
+\item \myref{https://www.amazon.com/CMOS-VLSI-Design-Circuits-Perspective/dp/0321547748}{CMOS VLSI Design, A Circuits and Systems Perspective} by Neil H. E. Weste and David Harris. Currently the standard book on VLSI design.
+
 \item \myref{https://link.springer.com/book/10.1007/978-90-481-9591-6}{VLSI Physical Design: From Graph Partitioning to Timing Closure} by  Andrew B. Kahng, Jens Lienig, Igor L. Markov, and Jin Hu
 
 \item \myref{http://www.cambridge.org/es/academic/subjects/engineering/circuits-and-systems/digital-design-systems-approach}{Digital Design: A Systems Approach}, by William J. Dally and R. Curtis Harting,
