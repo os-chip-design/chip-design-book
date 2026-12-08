@@ -1085,6 +1085,34 @@ Pick a standard cell from the SKY130 PDK and simulate it in SPICE.
 
 \chapter{Static Timing Analysis}
 
+Digital synchronous circuits use two abstractions to simplify the design of circuits:
+
+\begin{enumerate}
+\item The digital abstraction on values of 0 and 1, instead of continuous voltages
+\item The timing abstraction of synchronous systems, where a single clock triggers the transfer of an input signal of a flip-flop to the output on the rising edge
+\end{enumerate}
+
+This value abstraction is supported by the amplifying properties of gates that restore signals to strong high and low voltages. The timing abstraction needs more consideration in chip design.
+
+\section{Timing Properties}
+
+Signals need time to propagate through transistors and along wires. Those components have resistance and capacitance. Basically, a capacitor needs to be loaded or discharged through a resistor. Furthermore, a signal's travel speed is limited by the carrier speed (dependent on dielectric material and bound by the speed of light). The RC charging usually dominates the timing and is used to calculate the so-called propagation delay. The propagation delay is defined by the difference between the input signal reaching 50\% of its logic level and the output reaching 50\% of its logic level. We are interested in the maximum and minimum propagation delay.
+
+The maximum propagation delay $t_{pd}$ sets a limit on the maximum frequency we can clock a circuit. The slowest combinational path between two flip-flops determines the maximum clock frequency. The maximum propagation delay is relevant for the setup time $t_{su}$ of an input of a flip-flop.
+
+The minimum propagation delay is also called the contamination delay $t_{cd}$, which means how long a combinational circuit still contains the old value after the input changes. The contamination delay is the fastest path through a combinational circuit. It is relevant for the hold time $t_h$ of an input of a flip-flop.
+
+Flip-flops add two more timing constraints: setup time $t_{su}$ and hold time $t_h$. An input signal to a flip-flop needs to be stable $t_{su}$ before the rising edge of the clock and $t_h$ after the rising edge of the clock. If this timing is violated, the clock-to-output delay may increase, or a flip-flop may become \myref{https://en.wikipedia.org/wiki/Metastability_(electronics)} {metastable}.
+
+Flip-flops, similar to combinational circuits, have a minimal and maximal clock-to-output delay. Sometimes written as minimum and maximum $t_{co}$, or contamination delay $t_{ccq}$ and propagation delay $t_{pcq}$.
+
+\subsection{Maximum Frequency}
+
+\subsection{Hold Time Violation}
+
+
+\section{Timing Analysis with OpenSTA}
+
 The maximum clock frequency of a design is one of the three interesting results (PPA: power, performance, and area). We cannot use simulation to find out what the maximum clock frequency of our design can achieve. This approach would not scale, and we would never be sure if we found the critical path. Therefore, we need to perform static timing analysis (STA). LibreLane (and OpenROAD) use \myref{https://github.com/the-openroad-project/opensta}{OpenSTA} for static timing analysis. Static timing analysis analyzes timing paths using delay models from the standard cell library and extracted interconnect models.
 
 For static timing analysis, one requests a specific clock frequency as part of the input configuration. E.g., 50~MHz in the configuration .yaml file:
@@ -1101,6 +1129,8 @@ The TT corner is used for baseline evaluations; the SS corner for checking setup
 LiberLane performs timing analysis at several places in the flow. The first run is before PnR using the synthesized netlist. The second runs are performed at different points in the flow, using different versions of the floorplan. The final run uses the final netlist with the parasitics extracted from the final floorplan. This gives the most accurate timing analysis of the final design.
 
 The post-place-and-route report nn-openroad-stastpnr contains a \code{summary.rpt} for an overview of all slacks for the different process characterizations.
+
+\section{Timing Corners}
 
 \section{Exercises}
 
@@ -2141,7 +2171,9 @@ and at \url{https://openlane.readthedocs.io/en/latest/tutorials/openram.html}
 New SRAM compiler from Staf with TT silicon proven: \url{https://wiki.f-si.org/index.php?title=A_SRAM_generator_for_blocks_that_do_not_get_upset_(easily)}
 
 
-\chapter{Open-Source Tools and Use Cases}
+\chapter{Misc}
+
+\section{Open-Source Tools and Use Cases}
 
 \subsection{Magic}
 
