@@ -1108,7 +1108,55 @@ Flip-flops, similar to combinational circuits, have a minimal and maximal clock-
 
 \subsection{Maximum Frequency}
 
+The maximum frequency of a design depends on the slowest path between two flip-flops. The minimum clock period contains the FF propagation delay, the combinational propagation delay, and the setup time of the receiving FF:
+
+\begin{equation}
+T_{clk,min} = t_{pcq} + t_{logic,pd} + t_{su}
+\end{equation}
+
+\noindent The maximum frequency $f_{max}$ is then:
+
+\begin{equation}
+f_{max} = \frac{1}{T_{clk,min}}
+\end{equation}
+
+The formula for the minimum clock period is a bit simplified. Additionally, we need to consider clock skew, the different times when a clock arrives at the source and destination FF, and possible clock jitter.
+
+A design is usually constrained with the minimum clock period, and the timing analysis reports the difference between the achievable clock period and the requested clock period as slack. A positive slack means that the timing can be achieved. A negative slack means that we cannot clock the design at the desired frequency. In that case, we can simply run the design at a lower clock frequency.
+
 \subsection{Hold Time Violation}
+
+An input signal to a flip-flop needs to stay stable $t_h$ after the rising edge of the clock. If a signal changes too  \emph{fast}, it might violate the required hold time. A hold time violation happens when the following inequality does not hold:
+
+\begin{equation}
+t_{pcq} + t_{logic,pd}  < t_h
+\end{equation}
+
+This can happen when FFs are connected just back-to-back (like in a shift register) and $t_{pcq}$ is shorter than $t_h$. The contamination delay is usually larger than the hold time. However, in the fast timing corner with minimal load (only one input), a short distance between the two FFs can cause a hold time violation, and the timing repair step needs to fix this by inserting dedicated delay cells.
+
+However, the most common cause for hold time violation is clock skew. When a clock arrives later at the destination FF than at the source FF:
+
+\begin{equation}
+t_{skew} = t_{dest} - t_{source}
+\end{equation}
+
+\noindent This leads to the following equation:
+
+\begin{equation}
+t_{pcq} + t_{logic,pd}  < t_h + t_{skew}
+\end{equation}
+
+Hold time violations are harder to deal with. No change in the clock frequency can fix hold time violations. They must be fixed before a design gets taped out.
+Hold time violations can be fixed by inserting delay buffers in the data path or by changing the clock delays (e.g., balance the clock tree or add a delay to the clock of the source FF).
+
+If hold time violations are still reported after repair, you can increase the following parameters in the configuration file:
+
+\begin{verbatim}
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.1
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.05
+\end{verbatim}
+
+
 
 
 \section{Timing Analysis with OpenSTA}
@@ -1143,6 +1191,14 @@ An estimation of the maximum frequency can be found at the end of the \code{cloc
 Then rerun the timing analysis with that number; if it passes, check with a slightly higher frequency. Does it fail now?
 
 What can be done to push the design to a higher frequency? Will this also change the design size? Does Yosys support timing-driven synthesis? If not, what changes might result in higher frequencies?
+
+\section{Further Reading}
+
+\begin{itemize}
+\item \myref{https://librelane.readthedocs.io/en/stable/usage/timing_closure/index.html}{Achieving timing closure} in the LibreLane documentation.
+\end{itemize}
+
+
 
 
 \chapter{Driving LibreLane from Python}
