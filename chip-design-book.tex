@@ -1126,7 +1126,7 @@ A design is usually constrained with the minimum clock period, and the timing an
 
 \subsection{Hold Time Violation}
 
-An input signal to a flip-flop needs to stay stable $t_h$ after the rising edge of the clock. If a signal changes too  \emph{fast}, it might violate the required hold time. A hold time violation happens when the following inequality does not hold:
+An input signal to a flip-flop needs to stay stable $t_h$ after the rising edge of the clock. If a signal changes too  \emph{fast}, it might violate the required hold time. A hold time violation happens when the following inequality holds:
 
 \begin{equation}
 t_{pcq} + t_{logic,pd}  < t_h
