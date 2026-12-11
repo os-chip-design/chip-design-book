@@ -1129,10 +1129,10 @@ A design is usually constrained with the minimum clock period, and the timing an
 An input signal to a flip-flop needs to stay stable $t_h$ after the rising edge of the clock. If a signal changes too  \emph{fast}, it might violate the required hold time. A hold time violation happens when the following inequality holds:
 
 \begin{equation}
-t_{pcq} + t_{logic,pd}  < t_h
+t_{ccq} + t_{logic,cd}  < t_h
 \end{equation}
 
-This can happen when FFs are connected just back-to-back (like in a shift register) and $t_{pcq}$ is shorter than $t_h$. The contamination delay is usually larger than the hold time. However, in the fast timing corner with minimal load (only one input), a short distance between the two FFs can cause a hold time violation, and the timing repair step needs to fix this by inserting dedicated delay cells.
+This can happen when FFs are connected just back-to-back (like in a shift register) and $t_{ccq}$ is shorter than $t_h$. The contamination delay is usually larger than the hold time. However, in the fast timing corner with minimal load (only one input), a short distance between the two FFs can cause a hold time violation, and the timing repair step needs to fix this by inserting dedicated delay cells.
 
 However, the most common cause for hold time violation is clock skew. When a clock arrives later at the destination FF than at the source FF:
 
@@ -1143,7 +1143,7 @@ t_{skew} = t_{dest} - t_{source}
 \noindent This leads to the following equation:
 
 \begin{equation}
-t_{pcq} + t_{logic,pd}  < t_h + t_{skew}
+t_{ccq} + t_{logic,cd}  < t_h + t_{skew}
 \end{equation}
 
 Hold time violations are harder to deal with. No change in the clock frequency can fix hold time violations. They must be fixed before a design gets taped out.
