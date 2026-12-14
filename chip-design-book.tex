@@ -1109,10 +1109,12 @@ Flip-flops, similar to combinational circuits, have a minimal and maximal clock-
 
 \begin{figure}
   \centering
-  \includegraphics[scale=\scale]{figures/register}
-  \caption{A D flip-flop-based register.}
-  \label{fig:register}
+  \includegraphics[scale=\scale]{figures/register-timing}
+  \caption{Flip-flop timing parameters $t_{su}$, $t_h$, $t_{ccq}$, and $t_{pcq}$.}
+  \label{fig:register:timing}
 \end{figure}
+
+Figure~\ref{fig:register:timing} shows a register with data input \code{d}, output \code{q}, and clock input \code{clock}, and the timing properties related to the rising edge of the clock. The setup time $t_{su}$ and the hold time $t_h$ are properties of the input signal relative to the rising edge of the clock. Contamination delay  $t_{ccq}$ and propagation delay $t_{pcq}$ are properties of the output signal relative to the rising edge of the clock.
 
 \subsection{Maximum Frequency}
 
