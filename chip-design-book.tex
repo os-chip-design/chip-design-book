@@ -271,7 +271,7 @@ Typeset by Martin Schoeberl.}
 
 It is an exciting time to be in the world of chip design....
 
-This booklet~\cite{chip:design:book} is part of the course at DTU on introduction to chip design\footnote{\url{https://github.com/os-chip-design/chip-design-intro}} that uses open-source tools only and where all teaching material is available in open source. In the spring semester of 2026, we design an open-source chip that will be taped out with the MPW schedule on SkyWater 130 nm.\footnote{\url{https://github.com/os-chip-design/dtu-soc-2026}}
+This booklet~\cite{chip:design:book} is part of the course at DTU on introduction to chip design\footnote{\url{https://github.com/os-chip-design/chip-design-intro}} that uses open-source tools only and where all teaching material is available in open source. In the spring semester of 2026, we design an open-source chip that is taped out with the MPW schedule on SkyWater 130 nm.\footnote{\url{https://github.com/os-chip-design/dtu-soc-2026}}
 
 \todo{Could this be written by someone else? Matt?}
 
@@ -281,7 +281,7 @@ This booklet~\cite{chip:design:book} is part of the course at DTU on introductio
 This book is an introduction to chip design with a focus on using open-source tools and open-source PDKs.
 
 
-I have not used any large language model (LLM) to write even a single sentence. All mistakes are mine, not a hallucination by an LLM. I used Grammarly for grammar checking and Copilot for writing code.
+I have not used any large language model (LLM) for writing. All mistakes are mine, not a hallucination by an LLM. I used Grammarly for grammar checking and Copilot for writing code.
 
 
 
@@ -1138,7 +1138,7 @@ A design is usually constrained with the minimum clock period, and the timing an
 T_{slack} = T_{requested} - T_{clk,min}
 \end{equation}
 
-For example, if we configure a requested clock period of 20~ns and the maximum delay is 15~ns, it gives us +5~ns slack. A positive slack means that the timing can be achieved. A negative slack means that we cannot clock the design at the desired frequency. In that case, we can simply run the design at a lower clock frequency.
+For example, if we configure a requested clock period of 20~ns and the minimum required clock period is 15 ns (including clock-to-Q delay, combinational delay, and setup time), it gives us +5~ns slack. A positive slack means that the timing can be achieved. A negative slack means that we cannot clock the design at the desired frequency. In that case, we can simply run the design at a lower clock frequency.
 
 \subsection{Hold Time Violation}
 
@@ -1200,10 +1200,10 @@ max_ff_n40C_1v95
 
 The terms min, nom, and max relate to resistance and capacitance extraction variations. The terms tt, ss, ff relate to the switching speed of the NMOS and PMOS transistors. The term xxC relates to the junction temperature, where $n$ stands for negative temperature; e.g., \code{n40C} means $-40\,^\circ\mathrm{C}$. 1vyy is a supply voltage corner, where $v$ acts as the decimal point, for example 1v95 means 1.95~V.
 
-\code{nom_tt_025C_1v80} represents the baseline for typical performance (and power). \code{max_ss_100C_1v60} is the worst-case corner to check setup delay, assuming slow transistors, maximum wire delay, high temperature, and a low supply voltage.
+\code{nom_tt_025C_1v80} represents the baseline for typical performance (and power). \code{max_ss_100C_1v60} is a typical candidate for the worst setup corner, assuming slow transistors, maximum wire delay, high temperature, and a low supply voltage.
 Fast transistors, short data-path delays, low temperature, and high supply voltage at the \code{min_ff_n40C_1v95} corner may lead to hold time violations.
-However, clock-path delays (slack time) may lead to hold time violations at other timing corners.
-Therefore, all configured corners must be checked.
+However, differences in clock arrival times (clock skew) can cause hold violations at other timing corners. Therefore, all configured corners must be checked.
+
 
 
 \section{Timing Analysis with OpenSTA}
