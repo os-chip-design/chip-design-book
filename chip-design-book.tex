@@ -1096,7 +1096,7 @@ This value abstraction is supported by the amplifying properties of gates that r
 
 \section{Timing Properties}
 
-Signals need time to propagate through transistors and along wires. Those components have resistance and capacitance. Basically, a capacitor needs to be loaded or discharged through a resistor. Furthermore, a signal's travel speed is limited by the carrier speed (dependent on dielectric material and bound by the speed of light). The RC charging usually dominates the timing and is used to calculate the so-called propagation delay. The propagation delay is defined by the difference between the input signal reaching 50\% of its logic level and the output reaching 50\% of its logic level. We are interested in the maximum and minimum propagation delay.
+Signals need time to propagate through transistors and along wires. Those components have resistance and capacitance. Basically, a capacitor needs to be loaded or discharged through a resistor. The RC charging usually dominates the timing and is used to calculate the so-called propagation delay. The propagation delay is defined by the difference between the input signal reaching 50\% of its logic level and the output reaching 50\% of its logic level. We are interested in the maximum and minimum propagation delay.
 
 The maximum propagation delay $t_{pd}$ sets a limit on the maximum frequency we can clock a circuit. The slowest combinational path between two flip-flops determines the maximum clock frequency. The maximum propagation delay is relevant for the setup time $t_{su}$ of an input of a flip-flop.
 
@@ -1105,6 +1105,14 @@ The minimum propagation delay is also called the contamination delay $t_{cd}$, w
 Flip-flops add two more timing constraints: setup time $t_{su}$ and hold time $t_h$. An input signal to a flip-flop needs to be stable $t_{su}$ before the rising edge of the clock and $t_h$ after the rising edge of the clock. If this timing is violated, the clock-to-output delay may increase, or a flip-flop may become \myref{https://en.wikipedia.org/wiki/Metastability_(electronics)} {metastable}.
 
 Flip-flops, similar to combinational circuits, have a minimal and maximal clock-to-output delay. Sometimes written as minimum and maximum $t_{co}$, or contamination delay $t_{ccq}$ and propagation delay $t_{pcq}$.
+
+
+\begin{figure}
+  \centering
+  \includegraphics[scale=\scale]{figures/register}
+  \caption{A D flip-flop-based register.}
+  \label{fig:register}
+\end{figure}
 
 \subsection{Maximum Frequency}
 
@@ -1149,7 +1157,7 @@ t_{ccq} + t_{logic,cd}  < t_h + t_{skew}
 Hold time violations are harder to deal with. No change in the clock frequency can fix hold time violations. They must be fixed before a design gets taped out.
 Hold time violations can be fixed by inserting delay buffers in the data path or by changing the clock delays (e.g., balance the clock tree or add a delay to the clock of the source FF).
 
-If hold time violations are still reported after repair, you can increase the following parameters in the configuration file:
+If hold time violations are still reported after repair, you can increase the following parameters in the configuration file (currently set to the default values):
 
 \begin{verbatim}
 PL_RESIZER_HOLD_SLACK_MARGIN: 0.1
@@ -1182,7 +1190,7 @@ max_ss_100C_1v60
 max_ff_n40C_1v95
 \end{verbatim}
 
-The terms min, nom, and max relate to restance and capacitance extraction variations. The terms tt, ss, ff relate to the switching speed of the NMOS and PMOS transistors. The term xxC relates to the junction temperature. Finally, 1vyy is a supply voltage corner, where $v$ acts as the decimal point and $n$ for negative voltage.
+The terms min, nom, and max relate to resistance and capacitance extraction variations. The terms tt, ss, ff relate to the switching speed of the NMOS and PMOS transistors. The term xxC relates to the junction temperature, where $n$ stands for negative temperature; e.g., \code{n40C} means ?40~C. 1vyy is a supply voltage corner, where $v$ acts as the decimal point, for example 1v96 means 1.9~V.
 
 \code{nom_tt_025C_1v80} represents the baseline for typical performance (and power). \code{min_ff_n40C_1v95} is the worst-case corner to check for hold time violations, assuming fast transistors, minimum wire delay, low temperature, and high supply voltage.
 \code{max_ss_100C_1v60} is the worst-case corner to check setup delay, assuming slow transistors, maximum wire delay, high temperature, and a low supply voltage.
@@ -1202,7 +1210,7 @@ The LibreLane documentation contains an article on how to achieve the so-called 
 SKY130 includes three different process characterizations for the standard cells: (1) typical (TT) at normal conditions, (2) slow/worst-case (SS) for high temperature, low voltage, and slow silicon, and (3) fast/best-case (FF) for low temperature, high voltage, and fast silicon.
 The TT corner is used for baseline evaluations; the SS corner for checking setup timing violations, and the FF corner to check hold timing violations. STA is performed for all corners, at different voltages, and at different temperatures.
 
-LiberLane performs timing analysis at several places in the flow. The first run is before PnR using the synthesized netlist. The second runs are performed at different points in the flow, using different versions of the floorplan. The final run uses the final netlist with the parasitics extracted from the final floorplan. This gives the most accurate timing analysis of the final design.
+LiberLane performs timing analysis at several places in the flow. The first run is before PnR using the synthesized netlist. The second runs are performed at different points in the flow, using different versions of the floorplan. The final run uses the final netlist with the parasitics extracted from the final routed layout. This gives the most accurate timing analysis of the final design.
 
 The post-place-and-route report nn-openroad-stapostpnr contains a \code{summary.rpt} for an overview of all slacks for the different process characterizations. For each corner, the \code{clock.rpt} reports the minimum clock period and the resulting maximum frequency. 
 
