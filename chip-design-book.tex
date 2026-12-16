@@ -1248,12 +1248,15 @@ What can be done to push the design to a higher frequency? Will this also change
 
 
 
+\chapter{The Pyhsical Design Flow}
 
-\chapter{Driving LibreLane from Python}
+%\chapter{Driving LibreLane from Python}
 
 \index{LibreLane!Python flow}
 
-We can also run the individual steps in LibreLane from Python. We will reuse the pipelined adder for this exploration from Section~\ref{sec:hello}. The following example is inspired by running \myref{https://colab.research.google.com/github/librelane/librelane/blob/main/notebook.ipynb}{LibreLane on Google Colab}, a nice way to explore LibreLane just from your browser. All code from this book can be found in the GitHub repo of the book: \myref{https://github.com/os-chip-design/chip-design-book/tree/main/code}{code}.
+We have run the full LibreLane flow in the introduction by just calling \code{librelane} on a configuration file. This resulted in almost 80 individual steps, as we can see in the run reports. In this chapter, we will explore the physical design flow in more detail. To simplify the process, we will simplify the flow and execute the major steps individually from Python.
+
+We can run the individual steps of LibreLane from Python. We will reuse the pipelined adder for this exploration from Section~\ref{sec:hello}. The following example is inspired by running \myref{https://colab.research.google.com/github/librelane/librelane/blob/main/notebook.ipynb}{LibreLane on Google Colab}, a nice way to explore LibreLane just from your browser. All code from this book can be found in the GitHub repo of the book: \myref{https://github.com/os-chip-design/chip-design-book/tree/main/code}{code}.
 
 Start Python from within your Nix shell,
 
@@ -1261,53 +1264,49 @@ Start Python from within your Nix shell,
 python
 \end{verbatim}
 
-and run the following commands. Import LibreLane and print its version.
+and run the commands from Listing~\ref{lst:import} to import LibreLane and print its version.
+
+\lstinputlisting[float, basicstyle=\footnotesize\ttfamily, caption={Import LibreLane and print the version (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/import.py}{\code{import.py}}).}, label={lst:import}, frame=tb, captionpos=b]{code/import.py}
+
+If you have downloaded the code from the book, you can execute the script from within Python with the following command:
 
 \begin{verbatim}
-import librelane
-print(librelane.__version__)
+exec(open("import.py").read())
 \end{verbatim}
 
 \section{Configuration}
 
-To run our steps we need to configure the PDK via \code{ciel}\footnote{\code{ciel} is a PDK managemant tool, part of LibreLane.} and configure our project.
-
-Execute the code from Listing~\ref{lst:pdk} to setup the PDK.
-If you have downloaded the code from the book, you can execute the script from within Python with the following command:
-
-\begin{verbatim}
-exec(open("pdk.py").read())
-\end{verbatim}
-
-\lstinputlisting[float, basicstyle=\footnotesize\ttfamily, caption={Setting up the PDK (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/pdk.py}{\code{pdk.py}}).}, label={lst:pdk}, frame=tb, captionpos=b]{code/pdk.py}
 
 \lstinputlisting[float, caption={Configure the project (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/config.py}{\code{config.py}}).}, label={lst:config}, frame=tb, captionpos=b]{code/config.py}
 
 A LibreLane \code{Flow} needs to be configured. Execute Listing~\ref{lst:config} to configure your project.
 The configuration is similar to the YAML file we used in the initial example.
 
-The results of the following steps will be placed into the folder \code{librelane_run}.
-
-\section{Synthesis with Yosys}
-
-\todo{Explore Yosys results now. Including .dot figures. Add them to the paper and slides.}
-
 \lstinputlisting[float, caption={Get started with the steps (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/steps.py}{\code{steps.py}}).}, label={lst:steps}, frame=tb, captionpos=b]{code/steps.py}
 
 
 The design is split into so-called \emph{steps}.
-Therefore, we need to import \code{Step} and \code{State}, as shown in Listing~\ref{lst:steps}).
-The last command shows us help with the steps.
+Therefore, we need to import \code{Step} and \code{State}, as shown in Listing~\ref{lst:steps}.
+The last command shows us help for the synthesis step.
+
+The results of the following steps will be placed into sub-folders of the folder \code{librelane_run}.
+
+\section{Synthesis with Yosys}
 
 \lstinputlisting[float, caption={Running the synthesis (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/synth.py}{\code{synth.py}}).}, label={lst:synth}, frame=tb, captionpos=b]{code/synth.py}
 
-\todo{Donn has updated stuff: see \url{https://gist.github.com/donn/ae9571b14432097241fdfcfeea53719e}} %\url{https://element.fossi-chat.org/#/room/#librelane:fossi-chat.org}}
-
-We start with the Yosys synthesis. Yosys converts high-level Verilog to a low-level Verilog that includes instances of standard cells. We pass the Verilog files to \code{Yosys.Synthesis}.
+We start with the Yosys synthesis. Yosys converts high-level Verilog to low-level Verilog that includes instances of standard cells. We pass the Verilog files to \code{Yosys.Synthesis}.
 We can run the synthesis with the code from Listing~\ref{lst:synth}.
 
-Explore the reports and the generated low-level Verilog in folder \code{1-yosys-synthesis}.
-Furthermore, Yosys also generates visualization in the form of DOT graphs.
+The synthesis of that simple circuit runs within seconds, and we see the results in the terminal as shown in Listing~\ref{lst:synth:result}. We can, for example, identify the 24 DFF cells as \code{sky130_fd_sc_hd__dfxtp_2} cells taking up a considerable space. The area for the whole design is estimated as 863\,{\textmu}mm$^2$.
+
+\lstinputlisting[float, caption={Synthesis result.}, label={lst:synth:result}, frame=tb, captionpos=b]{code/result.txt}
+
+
+The synthesis results are placed in the folder \code{1-yosys-synthesis}.
+Explore the reports and the generated low-level Verilog.
+
+Furthermore, Yosys also generates visualizations in the form of DOT graphs.
 Install \myref{https://graphviz.org/}{Graphviz} to convert those files to PDF:
 
 \begin{verbatim}
@@ -1520,10 +1519,6 @@ Execute Listing~\ref{lst:lvs} for the layout vs. schematic check.
 %
 %Chips with LVS errors are typically dead on arrival.
 
-
-\section{Notes}
-
-Collect notes here for the flow.
 
 \section{Tuning the Synthesis Flow}
 
