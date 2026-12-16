@@ -1328,11 +1328,19 @@ Therefore, this step is not enabled by default in LibreLane.
 \section{Floorplanning}
 
 The next step is floorplanning. It determines the size of the chip and generates a cell placement grid.
-Each cell in the grid is called a \emph{site}. A standard cell usually occupies multiple sites by width (e.g., a D-FF has a larger width than a NAND gate).
+Each cell in the grid is called a \emph{site}. A standard cell usually occupies multiple sites (e.g., a D-FF has a larger width than a NAND gate).
 We run the floorplanning with the code from Listing~\ref{lst:floor}.
-Explore the reports in folder \code{2-openroad-floorplan}.
+Note how the input to floorplanning (\code{state_in}) is the result from the step before (\code{synthesis.state_out}).
+The output of the synthesis step is a dictionary containing a pointer to the low-level Verilog file, the number of cells, and the instance area. You can explore it by just typing \code{synthesis.state_out} in the Python REPL.
 
-\lstinputlisting[float, caption={Running the floorplanning (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/floor.py}{\code{floor.py}}).}, label={lst:floor}, frame=tb, captionpos=b]{code/floor.py}
+Floorplanning is implemented as a TCL script (\code{floorplan.tcl}) from OpenROAD.
+From the output of the floorplanning, we see that the core area is now 1689\,{\textmu}mm$^2$, double the size of the area estimate after synthesis. This is a result of the default utilization set to 50\%.
+To have space available for the pins, the die area is computed as 3330\,{\textmu}mm$^2$. This simple design is clearly pin-limited.
+
+Explore the reports in the folder \code{2-openroad-floorplan}. The file\\
+\code{openroad-floorplan.log} contains the report of the floorplanning step. From the report (and also from the return value \code{floorplan.state_out}) we can see the size of the die and that floorplanning decided on 15 standard cell rows, each being 1350 sites wide. We can open the resulting \code{adder.def} file in klayout, which will just show us the bounding box of the die area. 
+
+\lstinputlisting[float, caption={The script to run floorplanning (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/floor.py}{\code{floor.py}}).}, label={lst:floor}, frame=tb, captionpos=b]{code/floor.py}
 
 \section{Tap/Endcap Cell Insertion}
 
