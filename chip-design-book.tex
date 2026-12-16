@@ -1298,20 +1298,32 @@ The results of the following steps will be placed into sub-folders of the folder
 We start with the Yosys synthesis. Yosys converts high-level Verilog to low-level Verilog that includes instances of standard cells. We pass the Verilog files to \code{Yosys.Synthesis}.
 We can run the synthesis with the code from Listing~\ref{lst:synth}.
 
-The synthesis of that simple circuit runs within seconds, and we see the results in the terminal as shown in Listing~\ref{lst:synth:result}. We can, for example, identify the 24 DFF cells as \code{sky130_fd_sc_hd__dfxtp_2} cells taking up a considerable space. The area for the whole design is estimated as 863\,{\textmu}mm$^2$.
+The synthesis of that simple circuit runs within seconds, and we see the results in the terminal as shown in Listing~\ref{lst:synth:result}. We can, for example, identify the 24 DFF cells as \code{sky130_fd_sc_hd__dfxtp_2} cells taking up considerable space. The area for the whole design is estimated as 863\,{\textmu}mm$^2$.
 
 \lstinputlisting[float, caption={Synthesis result.}, label={lst:synth:result}, frame=tb, captionpos=b]{code/result.txt}
 
 
 The synthesis results are placed in the folder \code{1-yosys-synthesis}.
-Explore the reports and the generated low-level Verilog.
+Explore the generated low-level Verilog and the reports.
+You will find the low-level Verilog file consisting only of connected instances of standard cells in \code{adder.nl.v}.
+You will find the summary of standard cells used and their area in \code{reports/stat.rpt}.
+Note that the area estimation is simply the sum of the areas of the standard cells.
+The final design will be larger as the utilization needs to be less than 100~\%.
 
-Furthermore, Yosys also generates visualizations in the form of DOT graphs.
-Install \myref{https://graphviz.org/}{Graphviz} to convert those files to PDF:
+Yosys can also generate a visualization in the form of DOT graphs.
+However, for larger designs, this produces large files with unreadable graphs and slows down synthesis.
+Therefore, this step is not enabled by default in LibreLane.
 
-\begin{verbatim}
-dot -Tpdf hierarchy.dot -o hierarchy.pdf
-\end{verbatim}
+
+% Not true anymore
+%
+%Furthermore, Yosys also generates visualizations in the form of DOT graphs.
+%Install \myref{https://graphviz.org/}{Graphviz} to convert those files to PDF:
+%
+%\begin{verbatim}
+%dot -Tpdf hierarchy.dot -o hierarchy.pdf
+%\end{verbatim}
+%
 
 \section{Floorplanning}
 
