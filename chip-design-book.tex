@@ -1328,9 +1328,10 @@ Therefore, this step is not enabled by default in LibreLane.
 \section{Floorplanning}
 
 The next step is floorplanning. It determines the size of the chip and generates a cell placement grid.
-Each cell in the grid is called a \emph{site}. A standard cell usually occupies multiple sites (e.g., a D-FF has a larger width than a NAND gate).
+Each cell in the grid is called a \emph{site}. A standard cell usually occupies multiple sites (e.g., a D-FF needs more sites than a NAND gate).
+
 We run the floorplanning with the code from Listing~\ref{lst:floor}.
-Note how the input to floorplanning (\code{state_in}) is the result from the step before (\code{synthesis.state_out}).
+Note how the result from the step before (\code{synthesis.state_out}) is the input to floorplanning (\code{state_in}).
 The output of the synthesis step is a dictionary containing a pointer to the low-level Verilog file, the number of cells, and the instance area. You can explore it by just typing \code{synthesis.state_out} in the Python REPL.
 
 Floorplanning is implemented as a TCL script (\code{floorplan.tcl}) from OpenROAD.
@@ -1342,12 +1343,20 @@ Explore the reports in the folder \code{2-openroad-floorplan}. The file\\
 
 \lstinputlisting[float, caption={The script to run floorplanning (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/floor.py}{\code{floor.py}}).}, label={lst:floor}, frame=tb, captionpos=b]{code/floor.py}
 
-\section{Tap/Endcap Cell Insertion}
+\section{Tap and Endcap Cell Insertion}
 
-This step places endcap cells and tap cells. Endcap cells are placed at the beginning and end of each row. They terminate each power line.
+This step places tap cells and endcap cells. Both cells have no corresponding functionality in the RTL code.
+Nevertheless, they are needed for the correct electrical implementation of the circuit.
 
-The tap cells connect VDD to the n-well and GND to the p-substrate. To save area, the standard cells do not connect to the tap themself. The maximum distance between tap cells is dependent on the foundry process.
-Run the tap placements with the code from Listing~\ref{lst:tap}.
+A MOS transistor has four terminals: gate, source, drain, and body. In standard CMOS processes, an NMOS transistor is implemented in a p-type substrate and a PMOS transistor in an n-well, which are the body connections. Those bodies need to be connected: the p-substrate to GND and the n-well to VDD. To save space, SKY130 does not connect the body for each transistor, but connections are shared.
+Instead, dedicated \myref{https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/tapvpwrvgnd/README.html}{tap cells} are inserted at regular intervals.
+The tap cells connect VDD to the n-well and GND to the p-substrate.
+The maximum distance between tap cells is dependent on the foundry process.
+Tap cells are distributed in a checkerboard pattern.
+
+Standard cells (and tap cells and filler cells) are designed to be placed directly next to each other. Therefore, they create shared power rails and the shared n-well. To provide a controlled physical termination of those power rails, \myref{https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/decap/README.html}{endcap cells} are placed at the end of the power rails.
+
+Run the decap and tap placements with the code from Listing~\ref{lst:tap}.
 
 \lstinputlisting[float, caption={Running the tap cell insertation (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/tap.py}{\code{tap.py}}).}, label={lst:tap}, frame=tb, captionpos=b]{code/tap.py}
 
@@ -1357,7 +1366,8 @@ To view the result, start the OpenRoad GUI with:
 openroad -gui
 \end{verbatim}
 
-and then open \code{adder.odb} from folder \code{3-openroad-tapendcapinsertion}.
+\noindent and then open \code{adder.odb} from folder \code{3-openroad-tapendcapinsertion}.
+Figure~\ref{fig:pdn} also shows, besides the pins and the PDN,  the endcap and the tap cells, inserted in an alternating way.
 
 \section{I/O Placement}
 
@@ -1372,7 +1382,7 @@ Run the tap placements with the code from Listing~\ref{lst:io} and explore the r
 The next step is to generate the power distribution network (PDN).
 It is a pattern of vertical and horizontal straps.
 The vertical straps are thicker and distribute power to the horizontal straps.
-The horizontal straps are delivering power to the individual standard cells.
+The horizontal straps deliver power to the individual standard cells.
 More details of the configuration of the PDN can be found in the LibreLane documentation.
 
 Run the PDN generation with the code from Listing~\ref{lst:pdn} and explore the result with the OpenRoad GUI.
@@ -1383,7 +1393,7 @@ Figure~\ref{fig:pdn} shows the PDN of our small adder example.
 \begin{figure}
   \centering
   \includegraphics[width=0.5\textwidth]{figures/pdn}
-  \caption{Chip layout with pins and power distribution network.}
+  \caption{Chip layout with pins, endcap cells, tap cells, and the power distribution network.}
   \label{fig:pdn}
 \end{figure}
 
@@ -1504,7 +1514,7 @@ Execute Listing~\ref{lst:gds}. It is now again time to explore the final result 
 
 \lstinputlisting[float, caption={Stream out the GDS file (\myref{https://github.com/os-chip-design/chip-design-book/blob/main/code/gds.py}{\code{gds.py}}).}, label={lst:gds}, frame=tb, captionpos=b]{code/gds.py}
 
-\subsection{Design Rule Checks (DRC)}
+\section{Design Rule Checks (DRC)}
 
 Execute Listing~\ref{lst:drc} for the design rules check.
 
